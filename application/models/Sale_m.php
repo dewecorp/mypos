@@ -114,5 +114,17 @@ class Sale_m extends CI_Model {
         return $this->db->get();
     }
 
+    public function get_recent_sales($limit = 10)
+    {
+        $limit = (int)$limit;
+        $this->db->select('t_sale.sale_id, t_sale.invoice, t_sale.date, t_sale.final_price, user.name as user_name');
+        $this->db->from('t_sale');
+        $this->db->join('user', 'user.user_id = t_sale.user_id');
+        $this->db->order_by('t_sale.date', 'desc');
+        $this->db->order_by('t_sale.sale_id', 'desc');
+        $this->db->limit($limit);
+        return $this->db->get();
+    }
+
 }
 

@@ -92,13 +92,19 @@
                   <input type="date" id="date"  value="<?=date('Y-m-d')?>" class="form-control input-modern">
                 </div>
               </div>
-              <div class="row">
-                <label for="user" class="col-4 field-label">Kasir</label>
-                <div class="col-8">
-                  <input type="text" id="user"  value="<?=$this->fungsi->user_login()->name?>" class="form-control input-modern" readonly>
-                </div>
-              </div>
-            </div>
+               <div class="row">
+                 <label for="user" class="col-4 field-label">Kasir</label>
+                 <div class="col-8">
+                   <input type="text" id="user"  value="<?=$this->fungsi->user_login()->name?>" class="form-control input-modern" readonly>
+                 </div>
+               </div>
+               <div class="row">
+                 <label for="customer" class="col-4 field-label">Pelanggan</label>
+                 <div class="col-8">
+                   <input type="text" id="customer" class="form-control input-modern" placeholder="Nama pelanggan...">
+                 </div>
+               </div>
+             </div>
           </div>
         </div>
 
@@ -116,7 +122,10 @@
                 <div class="col-8 input-group">
                   <input type="text" id="barcode" class="form-control input-modern" autofocus>
                   <div class="input-group-append">
-                    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#modal-item">
+                    <button type="button" class="btn btn-info" id="check_price" title="Cek Harga">
+                      <i class="fa fa-tag"></i>
+                    </button>
+                    <button type="button" class="btn btn-primary ml-1" data-toggle="modal" data-target="#modal-item">
                       <i class="fa fa-search"></i>
                     </button>
                   </div>
@@ -162,11 +171,18 @@
             </div>
           </div>
         </div>
+          <div class="row mb-2 mt-3">
+            <div class="col-12">
+              <button type="button" class="btn btn-outline-secondary btn-sm" data-toggle="modal" data-target="#history_modal">
+                <i class="fa fa-history"></i> Lihat Riwayat Transaksi
+              </button>
+            </div>
+          </div>
       </div>
 
-      <br>
+       <br>
 
-      <div class="row">
+       <div class="row">
         <div class="col-lg-12">
           <div class="card card-modern mb-3">
             <div class="card-header">
@@ -304,6 +320,37 @@
           </div>
           <div class="modal-body" style="height:75vh">
             <iframe id="invoice_frame" src="" style="width:100%; height:100%; border:0;"></iframe>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal fade" id="history_modal">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title">Riwayat Penjualan</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body" style="height:60vh">
+            <table class="table table-bordered table-striped" id="history_table">
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Invoice</th>
+                  <th>Kasir</th>
+                  <th>Total</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+              </tbody>
+            </table>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
@@ -585,5 +632,62 @@
     $('#note').val('');
     renderCart();
     location.reload();
+  });
+  
+  // Fitur cek harga
+  $(document).on('click', '#check_price', function(){
+    var bc = $('#barcode').val();
+    if(!bc) {
+      Swal.fire({title:'Masukkan barcode terlebih dahulu', icon:'info', timer:1200, showConfirmButton:false});
+      $('#barcode').focus();
+      return;
+    }
+    $.getJSON('<?=site_url('sale/check_price')?>', {barcode: bc}, function(res){
+      if(res && res.success) {
+        $('#item_id').val(res.item_id);
+        $('#item_name').val(res.name);
+        $('#price').val(res.price);
+        Swal.fire({title:'Harga: Rp '+rupiah(res.price), icon:'success', timer:1500, showConfirmButton:false});
+      } else {
+        Swal.fire({title:'Barcode tidak ditemukan', icon:'error'});
+      }
+    });
+  });
+  
+  // Fitur riwayat penjualan
+  $(document).on('click', '[data-toggle="modal"][data-target="#history_modal"]', function(){
+    var table = $('#history_table').DataTable({
+      "paging": true,
+      "lengthChange": true,
+      "searching": true,
+      "ordering": true,
+      "info": true,
+      "autoWidth": false,
+      "responsive": true,
+      "order": [[0, "desc"]],
+      "processing": true,
+      "serverSide": false,
+      "ajax": {
+        url: '<?=site_url('sale/get_recent_sales')?>',
+        dataSrc: 'data'
+      },
+      "columns": [
+        { "data": "date" },
+        { "data": "invoice" },
+        { "data": "user_name" },
+        { "data": "final_price", render: function(data) { return 'Rp '+rupiah(data); } },
+        { "data": "sale_id", render: function(data, type, row) {
+          return '<button type="button" class="btn btn-sm btn-info btn-detail" data-id="'+site_url('sale/invoice/'+data)+'">Lihat</button>';
+        } }
+      ]
+    });
+    $('#history_modal').on('shown.bs.modal', function () {
+      table.columns.adjust().responsive.recalc();
+    });
+  });
+  
+  $(document).on('click', '.btn-detail', function(){
+    $('#detail_frame').attr('src', $(this).data('id'));
+    $('#detail_modal').modal('show');
   });
 </script>

@@ -197,7 +197,7 @@ class Sale extends CI_Controller {
 		$this->output->set_content_type('application/json')->set_output(json_encode($ok ? ['success' => true] : ['success' => false, 'message' => 'Gagal menghapus']));
 	}
 
-	public function purge_older_than_days($days = 30)
+    public function purge_older_than_days($days = 30)
 	{
 		$days = (int)$days;
 		if($days <= 0) $days = 30;
@@ -222,4 +222,30 @@ class Sale extends CI_Controller {
 		}
 		redirect('sale/report');
 	}
-}
+	
+	public function check_price()
+	{
+		$barcode = $this->input->get('barcode', TRUE);
+		$q = $this->sale_m->get_item_by_barcode($barcode);
+		if($q->num_rows() > 0) {
+			$row = $q->row();
+			echo json_encode([
+				'success' => true,
+				'item_id' => $row->item_id,
+				'name' => $row->name,
+				'price' => (int)$row->price
+			]);
+		} else {
+			echo json_encode(['success' => false]);
+		}
+	}
+	
+    public function get_recent_sales()
+	{
+		$limit = $this->input->get('limit', TRUE) ?: 10;
+		$limit = (int)$limit;
+		if($limit > 50) $limit = 50;
+		$data = $this->sale_m->get_recent_sales($limit)->result();
+		$this->output->set_content_type('application/json')->set_output(json_encode(['success' => true, 'data' => $data]));
+	}
+	}
