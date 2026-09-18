@@ -125,6 +125,8 @@ class Sale_m extends CI_Model {
         $this->db->limit($limit);
         return $this->db->get();
     }
+    public function update_sale($id,$data){ $this->db->where('sale_id',$id)->update('t_sale',$data); }
+    public function delete_sale_detail($sale_id){ $this->db->where('sale_id',$sale_id)->delete('t_sale_detail'); }
 
 }
 

@@ -225,27 +225,50 @@ class Sale extends CI_Controller {
 	
 	public function check_price()
 	{
-		$barcode = $this->input->get('barcode', TRUE);
+		$this->output->set_content_type('application/json');
+		$barcode = trim((string)$this->input->get('barcode', TRUE));
+		if($barcode === ''){ echo json_encode(['success'=>false,'message'=>'Barcode kosong']); return; }
 		$q = $this->sale_m->get_item_by_barcode($barcode);
 		if($q->num_rows() > 0) {
 			$row = $q->row();
-			echo json_encode([
-				'success' => true,
-				'item_id' => $row->item_id,
-				'name' => $row->name,
-				'price' => (int)$row->price
-			]);
+			echo json_encode(['success'=>true,'item_id'=>(int)$row->item_id,'barcode'=>$row->barcode,'name'=>$row->name,'price'=>(int)$row->price]);
 		} else {
-			echo json_encode(['success' => false]);
+			echo json_encode(['success'=>false,'message'=>'Barcode tidak ditemukan']);
 		}
 	}
-	
     public function get_recent_sales()
 	{
 		$limit = $this->input->get('limit', TRUE) ?: 10;
 		$limit = (int)$limit;
 		if($limit > 50) $limit = 50;
 		$data = $this->sale_m->get_recent_sales($limit)->result();
-		$this->output->set_content_type('application/json')->set_output(json_encode(['success' => true, 'data' => $data]));
+		$this->output->set_content_type('application/json')->set_output(json_encode(['data'=>$data]));
+	}
+	public function get_sale_json($sale_id)
+	{
+		$sale_id=(int)$sale_id;
+		$h=$this->sale_m->get_sale($sale_id)->row();
+		if(!$h){ $this->output->set_content_type('application/json')->set_output(json_encode(['success'=>false,'message'=>'Transaksi tidak ditemukan'])); return; }
+		$d=$this->sale_m->get_sale_details($sale_id)->result();
+		$this->output->set_content_type('application/json')->set_output(json_encode(['success'=>true,'header'=>$h,'details'=>$d]));
+	}
+	public function update($sale_id)
+	{
+		$sale_id=(int)$sale_id;
+		$h=$this->sale_m->get_sale($sale_id)->row();
+		if(!$h){ $this->output->set_content_type('application/json')->set_output(json_encode(['success'=>false,'message'=>'Transaksi tidak ditemukan'])); return; }
+		$post=$this->input->post(NULL,TRUE);
+		$items=isset($post['items'])?json_decode($post['items'],true):[];
+		if(empty($items)){ $this->output->set_content_type('application/json')->set_output(json_encode(['success'=>false,'message'=>'Item kosong'])); return; }
+		foreach($items as $it){ if(!$this->item_m->get((int)$it['item_id'])->row()){ $this->output->set_content_type('application/json')->set_output(json_encode(['success'=>false,'message'=>'Item tidak ditemukan'])); return; } }
+		$header=['total_price'=>(int)$post['sub_total'],'discount'=>(int)$post['discount'],'final_price'=>(int)$post['grand_total'],'cash'=>(int)$post['cash'],'remaining'=>(int)$post['change'],'note'=>$post['note'],'date'=>$post['date']];
+		$this->db->trans_start();
+		$this->sale_m->update_sale($sale_id,$header);
+		$this->sale_m->delete_sale_detail($sale_id);
+		$detail=[];
+		foreach($items as $it){ $detail[]=['sale_id'=>$sale_id,'item_id'=>(int)$it['item_id'],'price'=>(int)$it['price'],'qty'=>(int)$it['qty'],'discount'=>(int)$it['discount'],'total'=>(int)$it['total']]; }
+		if(!empty($detail)) $this->sale_m->add_sale_detail($detail);
+		$this->db->trans_complete();
+		if($this->db->trans_status()){ $this->fungsi->log_activity('update','sale',$sale_id,'Edit transaksi '.$h->invoice); $this->output->set_content_type('application/json')->set_output(json_encode(['success'=>true])); } else { $this->output->set_content_type('application/json')->set_output(json_encode(['success'=>false,'message'=>'Gagal update'])); }
 	}
 	}

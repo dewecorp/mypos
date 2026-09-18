@@ -137,6 +137,7 @@
                   <input type="number" id="qty" value="1" min="1" class="form-control input-modern">
                 </div>
               </div>
+              <div id="price_preview" class="alert py-2 mt-2 mb-2" style="display:none;border-radius:9px;"></div>
               <div class="row">
                 <div class="col-12">
                   <button type="button" id="add_cart" class="btn btn-primary btn-block btn-rounded">
@@ -171,13 +172,13 @@
             </div>
           </div>
         </div>
-          <div class="row mb-2 mt-3">
-            <div class="col-12">
-              <button type="button" class="btn btn-outline-secondary btn-sm" data-toggle="modal" data-target="#history_modal">
-                <i class="fa fa-history"></i> Lihat Riwayat Transaksi
-              </button>
-            </div>
-          </div>
+      </div>
+      <div class="row">
+        <div class="col-12 text-right">
+          <button type="button" class="btn btn-outline-secondary btn-sm" id="btn_history" data-toggle="modal" data-target="#history_modal">
+            <i class="fa fa-history"></i> Riwayat Penjualan (History)
+          </button>
+        </div>
       </div>
 
        <br>
@@ -329,28 +330,46 @@
     </div>
     
     <div class="modal fade" id="history_modal">
-      <div class="modal-dialog modal-lg">
+      <div class="modal-dialog modal-xl">
         <div class="modal-content">
           <div class="modal-header">
-            <h4 class="modal-title">Riwayat Penjualan</h4>
+            <h4 class="modal-title"><i class="fa fa-history mr-1"></i> Riwayat Penjualan - Edit Jika Ada Kesalahan</h4>
             <button type="button" class="close" data-dismiss="modal" aria-label="Close">
               <span aria-hidden="true">&times;</span>
             </button>
           </div>
-          <div class="modal-body" style="height:60vh">
-            <table class="table table-bordered table-striped" id="history_table">
+          <div class="modal-body" style="max-height:65vh;overflow:auto;">
+            <div class="alert alert-info py-2 small"><i class="fa fa-info-circle"></i> Klik <b>Edit</b> untuk koreksi barang salah. Klik <b>Lihat</b> untuk struk.</div>
+            <table class="table table-bordered table-striped" id="history_table" style="width:100%">
               <thead>
                 <tr>
                   <th>Tanggal</th>
                   <th>Invoice</th>
                   <th>Kasir</th>
                   <th>Total</th>
-                  <th>Aksi</th>
+                  <th style="width:190px">Aksi</th>
                 </tr>
               </thead>
-              <tbody>
-              </tbody>
+              <tbody></tbody>
             </table>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="detail_modal">
+      <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h4 class="modal-title">Detail Transaksi</h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <div class="modal-body" style="height:70vh">
+            <iframe id="detail_frame" src="" style="width:100%;height:100%;border:0;"></iframe>
           </div>
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
@@ -598,16 +617,18 @@
       note: $('#note').val(),
       items: JSON.stringify(cart)
     };
+    var url = editingSaleId ? '<?=site_url('sale/update/')?>'+editingSaleId : '<?=site_url('sale/process')?>';
+    var okTitle = editingSaleId ? 'Perubahan disimpan' : 'Transaksi berhasil';
     $.ajax({
-      url: '<?=site_url('sale/process')?>',
+      url: url,
       method: 'POST',
       data: data,
       dataType: 'json',
       success: function(res){
         if(res && res.success) {
-          Swal.fire({title:'Transaksi berhasil', icon:'success', timer:1500, showConfirmButton:false});
+          Swal.fire({title:okTitle, icon:'success', timer:1500, showConfirmButton:false});
           setTimeout(function() {
-            window.open('<?=site_url('sale/cetak/')?>'+res.sale_id, '_blank');
+            if(editingSaleId){ location.reload(); } else { window.open('<?=site_url('sale/cetak/')?>'+res.sale_id, '_blank'); }
           }, 1000);
         } else {
           Swal.fire({title:(res && res.message ? res.message : 'Gagal simpan transaksi'), icon:'error'});
@@ -634,60 +655,77 @@
     location.reload();
   });
   
-  // Fitur cek harga
-  $(document).on('click', '#check_price', function(){
-    var bc = $('#barcode').val();
-    if(!bc) {
-      Swal.fire({title:'Masukkan barcode terlebih dahulu', icon:'info', timer:1200, showConfirmButton:false});
-      $('#barcode').focus();
-      return;
-    }
-    $.getJSON('<?=site_url('sale/check_price')?>', {barcode: bc}, function(res){
-      if(res && res.success) {
-        $('#item_id').val(res.item_id);
-        $('#item_name').val(res.name);
-        $('#price').val(res.price);
-        Swal.fire({title:'Harga: Rp '+rupiah(res.price), icon:'success', timer:1500, showConfirmButton:false});
-      } else {
-        Swal.fire({title:'Barcode tidak ditemukan', icon:'error'});
-      }
-    });
-  });
-  
-  // Fitur riwayat penjualan
-  $(document).on('click', '[data-toggle="modal"][data-target="#history_modal"]', function(){
-    var table = $('#history_table').DataTable({
-      "paging": true,
-      "lengthChange": true,
-      "searching": true,
-      "ordering": true,
-      "info": true,
-      "autoWidth": false,
-      "responsive": true,
-      "order": [[0, "desc"]],
-      "processing": true,
-      "serverSide": false,
-      "ajax": {
-        url: '<?=site_url('sale/get_recent_sales')?>',
-        dataSrc: 'data'
+  var editingSaleId=null;
+  function showPricePreview(msg, ok){
+    var el=$('#price_preview');
+    el.removeClass('alert-success alert-danger alert-info').addClass(ok?'alert-success':'alert-danger').html(msg).show();
+  }
+  function doCheckPrice(){
+    var bc=$.trim($('#barcode').val());
+    if(!bc){ Swal.fire({title:'Masukkan barcode dulu',icon:'info'}); $('#barcode').focus(); return; }
+    $.ajax({url:'<?=site_url('sale/check_price')?>',data:{barcode:bc},dataType:'json',
+      success:function(res){
+        if(res && res.success){
+          $('#item_id').val(res.item_id); $('#item_name').val(res.name); $('#price').val(res.price);
+          showPricePreview('<b>'+res.name+'</b> ('+res.barcode+')<br>Harga: <b>Rp '+rupiah(res.price)+'</b>', true);
+          Swal.fire({title:res.name, html:'Barcode: '+res.barcode+'<br><b>Rp '+rupiah(res.price)+'</b>', icon:'success', timer:2500, showConfirmButton:false});
+        } else {
+          $('#price_preview').hide();
+          Swal.fire({title:res && res.message ? res.message : 'Barcode tidak ditemukan', icon:'error'});
+        }
       },
-      "columns": [
-        { "data": "date" },
-        { "data": "invoice" },
-        { "data": "user_name" },
-        { "data": "final_price", render: function(data) { return 'Rp '+rupiah(data); } },
-        { "data": "sale_id", render: function(data, type, row) {
-          return '<button type="button" class="btn btn-sm btn-info btn-detail" data-id="'+site_url('sale/invoice/'+data)+'">Lihat</button>';
-        } }
+      error:function(xhr){ $('#price_preview').hide(); Swal.fire({title:'Gagal cek harga', text:xhr.statusText||'Server error', icon:'error'}); }
+    });
+  }
+  $(document).on('click','#check_price',doCheckPrice);
+  $('#barcode').on('keydown',function(e){ if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); doCheckPrice(); }});
+  var historyDT=null;
+  function loadHistory(){
+    if(historyDT){ historyDT.ajax.reload(); return; }
+    historyDT=$('#history_table').DataTable({
+      paging:true,lengthChange:true,searching:true,ordering:true,info:true,autoWidth:false,responsive:true,order:[[0,'desc']],
+      ajax:{url:'<?=site_url('sale/get_recent_sales')?>',dataSrc:'data'},
+      columns:[
+        {data:'date'},
+        {data:'invoice'},
+        {data:'user_name'},
+        {data:'final_price',render:function(d){return 'Rp '+rupiah(d);}},
+        {data:'sale_id',render:function(d,type,row){
+          var invoiceUrl='<?=site_url('sale/invoice/')?>'+d;
+          return '<button type="button" class="btn btn-sm btn-info btn-history-detail mr-1" data-url="'+invoiceUrl+'"><i class="fa fa-eye"></i> Lihat</button>'+
+                 '<button type="button" class="btn btn-sm btn-warning btn-history-edit" data-id="'+d+'" data-invoice="'+row.invoice+'"><i class="fa fa-edit"></i> Edit</button>';
+        }}
       ]
     });
-    $('#history_modal').on('shown.bs.modal', function () {
-      table.columns.adjust().responsive.recalc();
-    });
-  });
-  
-  $(document).on('click', '.btn-detail', function(){
-    $('#detail_frame').attr('src', $(this).data('id'));
+  }
+  $('#btn_history').on('click',function(){ setTimeout(loadHistory,200); });
+  $('#history_modal').on('shown.bs.modal',function(){ if(historyDT) historyDT.columns.adjust().responsive.recalc(); });
+  $(document).on('click','.btn-history-detail',function(){
+    $('#detail_frame').attr('src',$(this).data('url'));
     $('#detail_modal').modal('show');
+  });
+  $(document).on('click','.btn-history-edit',function(){
+    var sid=$(this).data('id');
+    $.getJSON('<?=site_url('sale/get_sale_json/')?>'+sid,function(res){
+      if(!res || !res.success){ Swal.fire({title:res.message||'Gagal load',icon:'error'}); return; }
+      cart=[];
+      res.details.forEach(function(d){
+        cart.push({item_id:parseInt(d.item_id),barcode:d.barcode,name:d.item_name,price:parseInt(d.price),qty:parseInt(d.qty),disc_val:parseInt(d.discount)||0,disc_mode:'rp',discount:parseInt(d.discount)||0,total:parseInt(d.total)});
+      });
+      $('#date').val(res.header.date);
+      $('#note').val(res.header.note);
+      $('#discount').val(res.header.discount||0);
+      $('#cash').val(res.header.cash?rupiah(res.header.cash):'0').data('raw',parseInt(res.header.cash||0));
+      editingSaleId=sid;
+      renderCart();
+      $('#history_modal').modal('hide');
+      $('#process_payment').html('<i class="fa fa-save"></i> Simpan Perubahan ('+res.header.invoice+')').removeClass('btn-success').addClass('btn-warning');
+      if(!$('#cancel_edit').length){ $('#process_payment').after('<button id="cancel_edit" class="btn btn-secondary btn-block btn-rounded mt-2"><i class="fa fa-times"></i> Batal Edit</button>'); }
+      Swal.fire({title:'Mode Edit', html:'Invoice <b>'+res.header.invoice+'</b><br>Ubah barang/qty lalu klik <b>Simpan Perubahan</b>', icon:'info'});
+      $('html,body').animate({scrollTop:0},400);
+    }).fail(function(){ Swal.fire({title:'Gagal ambil detail',icon:'error'}); });
+  });
+  $(document).on('click','#cancel_edit',function(){
+    editingSaleId=null; cart=[]; renderCart(); $('#process_payment').html('<i class="fa fa-paper-plane"></i> Proses Bayar').removeClass('btn-warning').addClass('btn-success'); $(this).remove(); $('#discount').val(0); $('#cash').val('0').data('raw',0); $('#Change').val('0').data('raw',0);
   });
 </script>
