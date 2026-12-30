@@ -6,8 +6,8 @@
             </div>
             <div class="col-sm-6">
                 <ol class="breadcrumb float-sm-right">
-                    <li class="breadcrumb-item"><a href="#">Home</a></li>
-                    <li class="breadcrumb-item active">Settings</li>
+                    <li class="breadcrumb-item"><a href="<?=site_url('dashboard')?>">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Pengaturan Toko</li>
                 </ol>
             </div>
         </div>
@@ -25,8 +25,8 @@
         <?php $disc = property_exists($row, 'enable_discount') ? $row->enable_discount : 0; ?>
         <?php $auto = property_exists($row, 'auto_discount_percent') ? $row->auto_discount_percent : 0; ?>
         <?php $logo = property_exists($row, 'logo') ? $row->logo : ''; ?>
-        <div class="card border-warning mb-4">
-            <div class="card-header bg-warning">
+        <div class="card mb-4">
+            <div class="card-header bg-teal">
                 <h3 class="card-title"><i class="fas fa-image"></i> Logo Toko</h3>
             </div>
             <div class="card-body">
@@ -35,7 +35,7 @@
                         <?php if(!empty($logo) && file_exists(FCPATH.'uploads/logo/'.$logo)) { ?>
                             <img src="<?=base_url('uploads/logo/').$logo?>" alt="Logo" style="height:90px; max-width:90px;" class="img-thumbnail">
                         <?php } else { ?>
-                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center font-weight-bold"
+                            <div class="rounded-circle bg-teal text-white d-flex align-items-center justify-content-center font-weight-bold"
                                  style="width:90px;height:90px;font-size:2rem;margin:0 auto;">
                                 <?=strtoupper(substr($row->shop_name, 0, 1))?>
                             </div>
@@ -51,8 +51,8 @@
                 </div>
             </div>
         </div>
-        <div class="card border-info mb-4">
-            <div class="card-header bg-info">
+        <div class="card mb-4">
+            <div class="card-header bg-teal">
                 <h3 class="card-title"><i class="fas fa-percent"></i> Pengaturan Diskon</h3>
             </div>
             <div class="card-body">
@@ -98,7 +98,7 @@
                 </div>
                 <div class="form-group row">
                     <div class="col-sm-10 offset-sm-2">
-                        <button type="submit" name="update_setting" class="btn btn-success"><i class="fas fa-paper-plane"></i> Simpan</button>
+                        <button type="submit" name="update_setting" class="btn btn-primary"><i class="fas fa-paper-plane"></i> Simpan</button>
                     </div>
                 </div>
             </form>

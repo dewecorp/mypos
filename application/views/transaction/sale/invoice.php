@@ -11,8 +11,8 @@
   .tools { display: flex; justify-content: flex-end; gap: .6rem; margin-bottom: 1rem; }
   .btn { display: inline-flex; align-items: center; gap: .4rem; border: none; border-radius: 9px; padding: .55rem 1rem; font-weight: 600; font-size: .85rem; cursor: pointer; text-decoration: none; }
   .btn-warning { background: #ffc107; color: #333; }
-  .btn-primary { background: #3b5bdb; color: #fff; }
-  .nota-header { text-align: center; border-bottom: 2px solid #26314b; padding-bottom: 1.1rem; margin-bottom: 1.2rem; }
+  .btn-primary { background: #0d9488; color: #fff; }
+  .nota-header { text-align: center; border-bottom: 2px solid #0f766e; padding-bottom: 1.1rem; margin-bottom: 1.2rem; }
   .nota-header .shop { font-size: 1.5rem; font-weight: 700; letter-spacing: .3px; }
   .nota-header .sub { font-size: .8rem; color: #6b7484; margin-top: .15rem; }
   .meta { display: flex; justify-content: space-between; font-size: .85rem; margin-bottom: .6rem; }
@@ -25,7 +25,7 @@
   table.items td.c, table.items th.c { text-align: center; }
   .totals { margin-left: auto; width: 46%; }
   .totals .row { display: flex; justify-content: space-between; font-size: .9rem; padding: .28rem 0; }
-  .totals .row.grand { font-size: 1.1rem; font-weight: 700; border-top: 2px solid #1a2b5c; margin-top: .4rem; padding-top: .55rem; }
+  .totals .row.grand { font-size: 1.1rem; font-weight: 700; border-top: 2px solid #0f766e; margin-top: .4rem; padding-top: .55rem; }
   .note-box { margin-top: .8rem; border-top: 1px dashed #c9d0dd; padding-top: .6rem; font-size: .85rem; }
   .foot-box { margin-top: .9rem; border-top: 1px dashed #c9d0dd; padding-top: .6rem; font-size: .85rem; }
   .foot-box .l { font-weight: 700; font-size: .8rem; text-transform: uppercase; color: #667a; }

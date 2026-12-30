@@ -93,7 +93,7 @@ class Sale extends CI_Controller {
 		if($this->db->trans_status()) {
 			$this->output
 				->set_content_type('application/json')
-				->set_output(json_encode(['success' => true, 'sale_id' => $sale_id, 'invoice' => $header['invoice']]));
+				->set_output(json_encode(['success' => true, 'sale_id' => $sale_id, 'invoice' => $header['invoice'], 'next_invoice' => $this->sale_m->invoice_no()]));
 			$this->fungsi->log_activity('create', 'sale', $sale_id, 'Transaksi '.$header['invoice']);
 		} else {
 			$this->output
@@ -231,11 +231,28 @@ class Sale extends CI_Controller {
 		$q = $this->sale_m->get_item_by_barcode($barcode);
 		if($q->num_rows() > 0) {
 			$row = $q->row();
-			echo json_encode(['success'=>true,'item_id'=>(int)$row->item_id,'barcode'=>$row->barcode,'name'=>$row->name,'price'=>(int)$row->price]);
+			echo json_encode(['success'=>true,'item_id'=>(int)$row->item_id,'barcode'=>$row->barcode,'name'=>$row->name,'price'=>(int)$row->price,'stock'=>(int)$row->stock]);
 		} else {
 			echo json_encode(['success'=>false,'message'=>'Barcode tidak ditemukan']);
 		}
 	}
+	public function search_items()
+	{
+		$q = trim((string)$this->input->get('q', TRUE));
+		$rows = $this->sale_m->search_items($q, 15)->result();
+		$data = [];
+		foreach($rows as $row) {
+			$data[] = [
+				'item_id' => (int)$row->item_id,
+				'barcode' => $row->barcode,
+				'name' => $row->name,
+				'price' => (int)$row->price,
+				'stock' => (int)$row->stock,
+			];
+		}
+		$this->output->set_content_type('application/json')->set_output(json_encode(['success'=>true,'data'=>$data]));
+	}
+
     public function get_recent_sales()
 	{
 		$limit = $this->input->get('limit', TRUE) ?: 10;

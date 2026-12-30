@@ -1,20 +1,13 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
+<section class="content-header">
       <div class="container-fluid">
-        <div class="row mb-2">
+        <div class="row mb-2 align-items-center">
           <div class="col-sm-6">
-            <h3>Pengguna</h3>
+            <h1>Pengguna</h1>
           </div>
           <div class="col-sm-6">
-            <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a href="#">Pengguna</a></li>
+            <ol class="breadcrumb float-sm-right mb-0">
+              <li class="breadcrumb-item"><a href="<?=site_url('dashboard')?>">Dashboard</a></li>
+              <li class="breadcrumb-item active">Pengguna</li>
             </ol>
           </div>
         </div>
@@ -241,4 +234,3 @@ function edit_user(btn) {
     });
 <?php } ?>
 </script>
-</html>

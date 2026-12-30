@@ -9,6 +9,21 @@ class Sale_m extends CI_Model {
         return $this->db->get();
     }
 
+    public function search_items($q, $limit = 15)
+    {
+        $this->db->select('item_id, barcode, name, price, stock');
+        $this->db->from('p_item');
+        if($q !== '') {
+            $this->db->group_start();
+            $this->db->like('barcode', $q);
+            $this->db->or_like('name', $q);
+            $this->db->group_end();
+        }
+        $this->db->order_by('name', 'asc');
+        $this->db->limit((int)$limit);
+        return $this->db->get();
+    }
+
 
     public function invoice_no()
     {
@@ -47,7 +62,7 @@ class Sale_m extends CI_Model {
 
     public function get_sale_details($id)
     {
-        $this->db->select('t_sale_detail.*, p_item.barcode, p_item.name as item_name');
+        $this->db->select('t_sale_detail.*, p_item.barcode, p_item.name as item_name, p_item.stock');
         $this->db->from('t_sale_detail');
         $this->db->join('p_item', 'p_item.item_id = t_sale_detail.item_id');
         $this->db->where('t_sale_detail.sale_id', $id);

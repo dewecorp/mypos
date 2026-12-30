@@ -14,9 +14,6 @@
     <link rel="stylesheet" href="<?=base_url()?>assets/plugins/fontawesome-free/css/all.min.css">
     <link rel="stylesheet" href="<?=base_url()?>assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css">
     <link rel="stylesheet" href="<?=base_url()?>assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="<?=base_url()?>assets/css/sweetalert2.min.css">
-    <link rel="stylesheet" href="<?=base_url()?>assets/css/animate.min.css">
-    <link rel="stylesheet" href="<?=base_url()?>assets/dist/css/adminlte.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap">
     <style>
       * { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -33,7 +30,7 @@
       }
       .login-brand {
         flex: 0 0 46%;
-        background: linear-gradient(135deg, #26314b 0%, #4b5f93 100%);
+        background: linear-gradient(135deg, #134e4a 0%, #0f766e 100%);
         color: #fff;
         display: flex;
         flex-direction: column;
@@ -56,7 +53,7 @@
         width: 56px; height: 56px; border-radius: 14px; object-fit: cover;
         background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.25);
       }
-      .brand-avatar { color:#26314b; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.5rem; background:#fff; }
+      .brand-avatar { color:#0f766e; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:1.5rem; background:#fff; }
       .brand-top .brand-name { font-weight: 700; font-size: 1.35rem; letter-spacing: .3px; }
       .brand-hero h1 { font-weight: 800; font-size: 2.1rem; line-height: 1.25; margin: 0 0 1rem; }
       .brand-hero p { color: #c9d3ea; font-size: 1rem; margin: 0; }
@@ -99,24 +96,25 @@
         border-radius: 11px; border: 1.6px solid #dfe3ec; padding: .62rem .9rem;
         box-shadow: none !important; transition: border-color .15s ease;
       }
-      .inp:focus { border-color: #4b5f93; }
+      .inp:focus { border-color: #0d9488; }
       .inp-icon { border-radius: 11px; border: 1.6px solid #dfe3ec; }
       .btn-login {
         width: 100%; border-radius: 11px; padding: .72rem;
         font-weight: 700; font-size: .98rem;
-        background: linear-gradient(135deg, #2f3b56, #4b5f93);
-        border: none; color: #fff; box-shadow: 0 8px 20px rgba(43, 60, 110, .28);
+        background: linear-gradient(135deg, #0f766e, #10b981);
+        border: none; color: #fff; box-shadow: 0 8px 20px rgba(15, 118, 110, .28);
         transition: transform .12s ease, box-shadow .12s ease;
       }
-      .btn-login:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 10px 24px rgba(43, 60, 110, .36); }
+      .btn-login:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 10px 24px rgba(15, 118, 110, .36); }
       .login-hint { text-align: center; color: #9aa3b5; font-size: .82rem; margin-top: 1.4rem; }
       .toast-wrap { position: fixed; top: 1.2rem; right: 1.2rem; z-index: 9999; }
       @media (max-width: 900px) {
-        .login-wrap { flex-direction: column; }
-        .login-brand { flex: none; padding: 2rem 1.5rem; }
-        .brand-hero h1 { font-size: 1.6rem; }
+        .login-wrap { flex-direction: column; min-height: 100vh; }
+        .login-brand { flex: none; padding: 1.25rem 1.5rem; }
+        .brand-hero, .brand-foot { display: none; }
         .brand-features { display: none; }
-        .login-form-side { padding: 1.5rem 1rem; }
+        .login-form-side { padding: 1.5rem 1rem 2rem; align-items: flex-start; }
+        .login-card { padding: 1.75rem 1.5rem 1.5rem; border-radius: 16px; }
       }
     </style>
   </head>
@@ -172,7 +170,7 @@
                 var toText = (lvl == 1) ? 'Mengarahkan ke dashboard...' : 'Mengarahkan ke form penjualan...';
                 Swal.fire({
                   title: 'Memproses...',
-                  html: '<i class="fas fa-spinner fa-spin" style="font-size:3rem;color:#4f67a6;display:block;margin-bottom:.5rem;"></i><span class="text-muted">Mohon tunggu sebentar...</span>',
+                  html: '<i class="fas fa-spinner fa-spin" style="font-size:3rem;color:#0d9488;display:block;margin-bottom:.5rem;"></i><span class="text-muted">Mohon tunggu sebentar...</span>',
                   showConfirmButton: false,
                   allowOutsideClick: false,
                   allowEscapeKey: false
@@ -192,7 +190,7 @@
           </script>
           <?php } ?>
           <h2>Selamat Datang! 👋</h2>
-          <p class="sub">Masuk untuk melanjutkan ke dashboard.</p>
+          <p class="sub">Masuk untuk mulai mengelola toko.</p>
 
           <form action="<?=site_url()?>auth/process" method="post">
             <div class="form-group">
@@ -226,6 +224,5 @@
     <script src="<?=base_url()?>assets/plugins/sweetalert2/sweetalert2.min.js"></script>
     <script src="<?=base_url()?>assets/js/jquery.min.js"></script>
     <script src="<?=base_url()?>assets/js/bootstrap.min.js"></script>
-    <script src="<?=base_url()?>assets/js/sweetalert2.min.js"></script>
   </body>
 </html>

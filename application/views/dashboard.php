@@ -1,4 +1,19 @@
   <!-- Main content -->
+    <section class="content-header">
+      <div class="container-fluid">
+        <div class="row mb-2 align-items-center">
+          <div class="col-sm-6">
+            <h1>Dashboard</h1>
+          </div>
+          <div class="col-sm-6">
+            <ol class="breadcrumb float-sm-right mb-0">
+              <li class="breadcrumb-item active">Ringkasan</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="content">
       <div class="container-fluid">
         <!-- Small boxes (Stat box) -->
@@ -41,7 +56,7 @@
           </div>
           <!-- ./col -->
           <div class="col-lg-3 col-6">
-            <div class="small-box bg-danger">
+            <div class="small-box bg-teal">
               <div class="inner">
                 <h3><?=number_format($total_income, 0, ",", ".")?></h3>
                 <p>Total Pendapatan</p>
@@ -76,7 +91,7 @@
                 <div class="timeline timeline-inverse">
                   <?php $lastDate = null; foreach($activities as $act) { $curDate = format_tz($act->created_at, 'Asia/Jakarta', 'Y-m-d'); if ($curDate !== $lastDate) { ?>
                   <div class="time-label">
-                    <span class="bg-primary"><?=$curDate?></span>
+                    <span class="bg-primary"><?=date('d M Y', strtotime($curDate))?></span>
                   </div>
                   <?php $lastDate = $curDate; } ?>
                   <div>
@@ -104,6 +119,9 @@
                       <?php } ?>
                     </div>
                   </div>
+                  <?php } ?>
+                  <?php if(empty($activities)) { ?>
+                  <div class="text-center text-muted py-4">Belum ada aktivitas.</div>
                   <?php } ?>
                 </div>
                 </div>
@@ -135,8 +153,11 @@
                   datasets: [{
                     label: 'Pendapatan',
                     data: values,
-                    borderColor: 'rgba(60,141,188,1)',
-                    backgroundColor: 'rgba(60,141,188,0.2)',
+                    borderColor: 'rgba(13,148,136,1)',
+                    backgroundColor: 'rgba(13,148,136,0.12)',
+                    borderWidth: 2,
+                    pointRadius: 2,
+                    pointBackgroundColor: 'rgba(13,148,136,1)',
                     fill: true
                   }]
                 },

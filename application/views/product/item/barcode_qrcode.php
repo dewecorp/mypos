@@ -1,98 +1,67 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Barcode Barang | myPOS</title>
-  <!-- Tell the browser to be responsive to screen width -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
-      <div class="container-fluid">
+<section class="content-header">
+    <div class="container-fluid">
         <div class="row mb-2">
-          <div class="col-sm-6">
-            <h1>Barcode Barang</h1>
-          </div>
-          <div class="col-sm-6">
-            <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a href="#">Barcode</a></li>
-            </ol>
-          </div>
+            <div class="col-sm-6">
+                <h1>Barcode Barang</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="<?=site_url('dashboard')?>">Dashboard</a></li>
+                    <li class="breadcrumb-item"><a href="<?=site_url('item')?>">Barang</a></li>
+                    <li class="breadcrumb-item active">Barcode</li>
+                </ol>
+            </div>
         </div>
-      </div><!-- /.container-fluid -->
-    </section>
+    </div>
+</section>
 
-    <!-- Main content -->
-    <section class="content">
-      <div class="box"> 
-        <div class="box-header d-flex justify-content-between align-items-center">
-          <h3 class="box-title"> Barcode Generator <i class="fa fa-barcode"></i></h3>
-          <a href="<?=site_url('item')?>" class="btn btn-warning btn-sm">
-              <i class="fa fa-undo"></i> Kembali
-          </a>
-        </div> 
-          
-              </br>
-              </br>
-          <div class="box-body">
-             <div class="row justify-content-center">
-                    <div class="col-md-4"> 
-                        <?php
-
-                          $barcode = isset($row->barcode) ? trim((string)$row->barcode) : '';
-                          if ($barcode === '') {
-                              echo '<span class="text-danger">Barcode tidak tersedia</span>';
-                          } else {
-                              $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
-                              echo '<img src="data:image/png;base64,' . base64_encode($generator->getBarcode($barcode, $generator::TYPE_CODE_128_B)) . '" style="width:200px;">';
-                          }
-                        ?>
-                        <br>
-                        <?=$barcode?>
-                        <br><br>
-                        <a href="<?=site_url('item/barcode_print/'.$row->item_id)?>" target="_blank" class="btn btn-info btn-sm" <?=($barcode === '' ? 'disabled' : '')?>>
-                        <i class="fa fa-print"></i> Print
-                        </a>
-                    </div>
+<section class="content">
+    <?php
+        $barcode = isset($row->barcode) ? trim((string)$row->barcode) : '';
+        $has_barcode = $barcode !== '';
+    ?>
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">Barcode &amp; QR Code</h3>
+            <a href="<?=site_url('item')?>" class="btn btn-outline-secondary btn-sm">
+                <i class="fas fa-undo"></i> Kembali
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="row text-center">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <h6 class="text-muted text-uppercase font-weight-bold mb-3">Barcode</h6>
+                    <?php if ($has_barcode) {
+                        $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
+                        echo '<img src="data:image/png;base64,' . base64_encode($generator->getBarcode($barcode, $generator::TYPE_CODE_128_B)) . '" style="width:200px;max-width:100%;" alt="Barcode">';
+                    } else {
+                        echo '<span class="text-danger">Barcode tidak tersedia</span>';
+                    } ?>
+                    <div class="font-weight-bold mt-2 mb-3"><?=$barcode?></div>
+                    <a href="<?=site_url('item/barcode_print/'.$row->item_id)?>" target="_blank"
+                       class="btn btn-primary btn-sm <?=($has_barcode ? '' : 'disabled')?>">
+                        <i class="fas fa-print"></i> Print
+                    </a>
+                </div>
+                <div class="col-md-6">
+                    <h6 class="text-muted text-uppercase font-weight-bold mb-3">QR Code</h6>
+                    <?php if ($has_barcode) {
+                        $writer = new Endroid\QrCode\Writer\PngWriter();
+                        $qrCode = Endroid\QrCode\QrCode::create($barcode);
+                        $result = $writer->write($qrCode);
+                        $result->saveToFile('uploads/qr-code/item-'.$barcode.'.png');
+                    ?>
+                        <img src="<?=base_url('uploads/qr-code/item-'.$barcode.'.png')?>" style="width:200px;max-width:100%;" alt="QR Code">
+                    <?php } else { ?>
+                        <span class="text-danger">QR Code tidak tersedia</span>
+                    <?php } ?>
+                    <div class="font-weight-bold mt-2 mb-3"><?=$barcode?></div>
+                    <a href="<?=site_url('item/qrcode_print/'.$row->item_id)?>" target="_blank"
+                       class="btn btn-primary btn-sm <?=($has_barcode ? '' : 'disabled')?>">
+                        <i class="fas fa-print"></i> Print
+                    </a>
+                </div>
             </div>
-          </div>
-<br><br>
-        <div class="box-header">
-          <h3 class="box-title"> QR-Code Generator <i class="fa fa-qrcode"></i></h3>
-        </div> 
-         <br><br>
-          <div class="box-body">
-             <div class="row justify-content-center">
-                    <div class="col-md-4"> 
-                        <?php
-
-                        $barcode = isset($row->barcode) ? trim((string)$row->barcode) : '';
-                        if ($barcode === '') {
-                            echo '<span class="text-danger">QR Code tidak tersedia</span>';
-                        } else {
-                            $writer = new Endroid\QrCode\Writer\PngWriter();
-                            $qrCode = Endroid\QrCode\QrCode::create($barcode);
-                            $result = $writer->write($qrCode);
-                            $result->saveToFile('uploads/qr-code/item-'.$barcode.'.png');
-                        }
-                        ?>
-                        <?php if ($barcode !== '') { ?>
-                        <img src="<?=base_url('uploads/qr-code/item-'.$barcode.'.png')?>" style="width: 200px;">
-                        <?php } ?>
-                        <br>
-                        <?=$barcode?>
-                        <br><br>
-                        <a href="<?=site_url('item/qrcode_print/'.$row->item_id)?>" target="_blank" class="btn btn-info btn-sm" <?=($barcode === '' ? 'disabled' : '')?>>
-                        <i class="fa fa-print"></i> Print
-                        </a>
-                        <br><br>
-                    </div>
-            </div>
-          </div>
-      </div>
-
-      
-    </section>
-    <!-- /.content -->
-</html>
+        </div>
+    </div>
+</section>

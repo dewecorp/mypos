@@ -1,33 +1,58 @@
-<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<title>Laporan Penjualan</title>
-</head>
 <section class="content-header">
   <div class="container-fluid">
-    <div class="row mb-2">
+    <div class="row mb-2 align-items-center">
       <div class="col-sm-6">
-        <h3>Laporan Penjualan</h3>
+        <h1>Laporan Penjualan</h1>
+      </div>
+      <div class="col-sm-6">
+        <ol class="breadcrumb float-sm-right mb-0">
+          <li class="breadcrumb-item"><a href="<?=site_url('dashboard')?>">Dashboard</a></li>
+          <li class="breadcrumb-item active">Laporan Penjualan</li>
+        </ol>
       </div>
     </div>
   </div>
 </section>
 <section class="content">
+  <?php $report_total = 0; foreach($rows as $r) { $report_total += (int)$r->final_price; } ?>
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body d-flex align-items-center">
+          <span class="rounded-circle d-inline-flex align-items-center justify-content-center mr-3" style="width:48px;height:48px;background:#ccfbf1;color:#0f766e;font-size:1.2rem;"><i class="fas fa-receipt"></i></span>
+          <div>
+            <div class="text-muted small">Jumlah Transaksi</div>
+            <div class="font-weight-bold" style="font-size:1.4rem;"><?=count($rows)?></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-body d-flex align-items-center">
+          <span class="rounded-circle d-inline-flex align-items-center justify-content-center mr-3" style="width:48px;height:48px;background:#d1fae5;color:#047857;font-size:1.2rem;"><i class="fas fa-money-bill-wave"></i></span>
+          <div>
+            <div class="text-muted small">Total Pendapatan</div>
+            <div class="font-weight-bold" style="font-size:1.4rem;">Rp <?=number_format($report_total, 0, ",", ".")?></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="card">
     <div class="card-body">
       <form method="get" action="<?=site_url('sale/report')?>">
         <div class="row">
           <div class="col-md-3">
-            <label>Start</label>
+            <label>Dari Tanggal</label>
             <input type="date" name="start" value="<?=$start?>" class="form-control">
           </div>
           <div class="col-md-3">
-            <label>End</label>
+            <label>Sampai Tanggal</label>
             <input type="date" name="end" value="<?=$end?>" class="form-control">
           </div>
           <div class="col-md-3 align-self-end">
-            <button class="btn btn-primary">Filter</button>
+            <button class="btn btn-primary"><i class="fas fa-filter"></i> Filter</button>
           </div>
         </div>
       </form>
@@ -47,10 +72,10 @@
           <?php foreach($rows as $r) { ?>
           <tr>
             <td><input type="checkbox" class="row_check" value="<?=$r->sale_id?>"></td>
-            <td><?=$r->date?></td>
+            <td><?=!empty($r->date) ? date('d/m/Y', strtotime($r->date)) : '-'?></td>
             <td><?=$r->invoice?></td>
             <td><?=$r->user_name?></td>
-            <td><?=$r->final_price?></td>
+            <td>Rp <?=number_format((int)$r->final_price, 0, ",", ".")?></td>
             <td>
               <button type="button" class="btn btn-sm btn-info btn-detail" data-id="<?=site_url('sale/invoice/'.$r->sale_id)?>" title="Detail"><i class="fa fa-eye"></i></button>
               <a href="<?=site_url('sale/delete/'.$r->sale_id)?>" class="btn btn-sm btn-danger swal-delete-link" data-title="Hapus transaksi <?=$r->invoice?>?" title="Hapus"><i class="fa fa-trash"></i></a>

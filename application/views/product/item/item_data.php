@@ -1,22 +1,12 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Data Barang | myPOS</title>
-  <!-- Tell the browser to be responsive to screen width -->
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-</head>
-    <!-- Content Header (Page header) -->
-    <section class="content-header">
+<section class="content-header">
       <div class="container-fluid">
-        <div class="row mb-2">
+        <div class="row mb-2 align-items-center">
           <div class="col-sm-6">
             <h1>Data Barang</h1>
           </div>
           <div class="col-sm-6">
-            <ol class="breadcrumb float-sm-right">
-              <li class="breadcrumb-item"><a href="#">Barang</a></li>
+            <ol class="breadcrumb float-sm-right mb-0">
+              <li class="breadcrumb-item"><a href="<?=site_url('dashboard')?>">Dashboard</a></li>
               <li class="breadcrumb-item active">Data Barang</li>
             </ol>
           </div>
@@ -76,7 +66,7 @@
                               </a>
                             </td>
                             <td><?=$data->name?></td>
-                            <td>Rp. <?=number_format($data->price, 2, ",", ".")?></td>
+                            <td>Rp <?=number_format($data->price, 0, ",", ".")?></td>
                             <td><?=!empty($data->created) ? date('d/m/Y', strtotime($data->created)) : '-'?></td>
 
                             <td class="text-center" width="160px">
@@ -204,7 +194,6 @@
         </div>
     </div>
 
-</html>
 <script>
     $(document).ready(function() {
         $('#form-import').on('submit', function(e) {

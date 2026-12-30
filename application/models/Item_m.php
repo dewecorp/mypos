@@ -21,6 +21,7 @@ class item_m extends CI_Model {
             'barcode' => isset($post['barcode']) && !empty($post['barcode']) ? $post['barcode'] : $this->generate_barcode($post['product_name']), 
             'name' => $post['product_name'], 
             'price' => $post['price'],
+            'stock' => isset($post['stock']) ? (int)$post['stock'] : 0,
             'created' => date('Y-m-d H:i:s'),     
         ];
         $this->db->insert('p_item', $params);
@@ -57,6 +58,7 @@ class item_m extends CI_Model {
             'price' => $post['price'],
             'updated' => date('Y-m-d H:i:s')
         ];
+        if(isset($post['stock'])) { $params['stock'] = (int)$post['stock']; }
         $this->db->where('item_id', $post['id']);
         $this->db->update('p_item', $params);
     }
