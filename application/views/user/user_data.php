@@ -91,6 +91,7 @@
             </div>
             <div class="modal-body">
                 <form action="<?=site_url('user/add')?>" method="post" enctype="multipart/form-data">
+                    <?=csrf_field()?>
                     <div class="form-group <?=form_error('fullname') ? 'has-error' : null?>">
                         <label>Nama *</label>
                         <input type="text" name="fullname" value="<?=set_value('fullname')?>" class="form-control" required>
@@ -147,6 +148,7 @@
             </div>
             <div class="modal-body">
                 <form action="<?=site_url('user/edit')?>" method="post" id="form-edit" enctype="multipart/form-data">
+                    <?=csrf_field()?>
                     <input type="hidden" name="user_id" id="edit_user_id">
                     <div class="form-group text-center">
                         <div id="edit_photo_preview" class="d-inline-block"></div>

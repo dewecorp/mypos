@@ -33,12 +33,14 @@
                       <a href="<?=site_url('item/qrcode_print_all')?>" class="btn btn-info btn-sm" target="_blank">
                           <i class="fa fa-qrcode"></i> Cetak QR-Code
                       </a>
+                      <?php if((int)$this->fungsi->user_login()->level === 1) { ?>
                       <button class="btn btn-success btn-sm" data-toggle="modal" data-target="#modal-import">
                           <i class="fa fa-file-excel"></i> Import Excel
                       </button>
                       <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modal-add">
                           <i class="fa fa-plus"></i> Tambah Barang
                       </button>
+                      <?php } ?>
                   </div>
               </div>
             <div class="box-body">
@@ -70,6 +72,7 @@
                             <td><?=!empty($data->created) ? date('d/m/Y', strtotime($data->created)) : '-'?></td>
 
                             <td class="text-center" width="160px">
+                                <?php if((int)$this->fungsi->user_login()->level === 1) { ?>
                                 <button type="button" class="btn btn-primary btn-xs"
                                     data-toggle="modal" data-target="#modal-edit"
                                     data-id="<?=$data->item_id?>"
@@ -81,6 +84,7 @@
                                 </button>
                                 <a href="<?=site_url('item/del/'.$data->item_id)?>" class="btn btn-danger btn-xs swal-delete-link" data-title="Yakin menghapus barang ini?" title="Hapus">
                                         <i class="fa fa-trash"></i></a>
+                                <?php } ?>
                             </td>
                         </tr>
                             <?php
@@ -174,6 +178,7 @@
                 </div>
                 <div class="modal-body">
                     <form id="form-import" method="post" enctype="multipart/form-data">
+                        <?=csrf_field()?>
                         <div class="form-group">
                             <label>File Excel</label>
                             <input type="file" name="file" class="form-control" required accept=".xlsx, .xls">

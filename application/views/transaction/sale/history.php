@@ -139,7 +139,9 @@
               <td class="text-center text-nowrap">
                 <button type="button" class="btn btn-info btn-sm btn-detail" data-id="<?=site_url('sale/invoice/'.$r->sale_id)?>" title="Detail"><i class="fa fa-eye"></i></button>
                 <a href="<?=site_url('sale/cetak_struk/'.$r->sale_id)?>" target="_blank" class="btn btn-secondary btn-sm" title="Cetak struk"><i class="fa fa-print"></i></a>
+                <?php if((int)$this->fungsi->user_login()->level === 1) { ?>
                 <a href="<?=site_url('sale/delete/'.$r->sale_id.'?from=history')?>" class="btn btn-danger btn-sm swal-delete-link" data-title="Hapus transaksi <?=htmlspecialchars($r->invoice)?>?" title="Hapus"><i class="fa fa-trash"></i></a>
+                <?php } ?>
               </td>
             </tr>
             <?php } ?>

@@ -6,8 +6,8 @@ class Setting extends CI_Controller {
 	function __construct() 
     {
         parent::__construct();
-        check_not_login();  
-        // check_admin();      
+        check_not_login();
+        require_admin();
         $this->load->model('setting_m');
     }
 

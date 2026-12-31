@@ -22,6 +22,7 @@
         </div>
         <div class="card-body">
     <form action="<?=site_url('setting/update')?>" method="post" enctype="multipart/form-data">
+        <?=csrf_field()?>
         <?php $disc = property_exists($row, 'enable_discount') ? $row->enable_discount : 0; ?>
         <?php $auto = property_exists($row, 'auto_discount_percent') ? $row->auto_discount_percent : 0; ?>
         <?php $logo = property_exists($row, 'logo') ? $row->logo : ''; ?>

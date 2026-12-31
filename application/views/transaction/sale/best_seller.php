@@ -137,7 +137,9 @@
               <td class="text-right">Rp <?=number_format((int)$r->revenue, 0, ',', '.')?></td>
               <td class="text-center"><?=$stock?> <?=$badge?></td>
               <td class="text-center text-nowrap">
+                <?php if((int)$this->fungsi->user_login()->level === 1) { ?>
                 <a href="<?=site_url('item/edit/'.$r->item_id)?>" class="btn btn-primary btn-sm" title="Edit barang"><i class="fa fa-edit"></i></a>
+                <?php } ?>
                 <a href="<?=site_url('item/barcode_qrcode/'.$r->item_id)?>" class="btn btn-secondary btn-sm" title="Barcode"><i class="fa fa-barcode"></i></a>
               </td>
             </tr>

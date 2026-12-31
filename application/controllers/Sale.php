@@ -170,6 +170,7 @@ class Sale extends CI_Controller {
 
 	public function delete($sale_id)
 	{
+		require_admin();
 		$header = $this->sale_m->get_sale($sale_id)->row();
 		if(!$header) { show_404(); return; }
 		$this->db->trans_start();
@@ -188,6 +189,7 @@ class Sale extends CI_Controller {
 
 	public function delete_bulk()
 	{
+		require_admin();
 		// Support ids sent as array ids[] or ids
 		$ids = $this->input->post('ids');
 		if($ids === NULL) { $ids = $this->input->post('ids[]'); }
@@ -221,6 +223,7 @@ class Sale extends CI_Controller {
 
 	public function delete_one()
 	{
+		require_admin();
 		$id = (int)$this->input->post('id');
 		if(!$id) {
 			$this->output->set_content_type('application/json')->set_output(json_encode(['success' => false, 'message' => 'ID tidak valid']));
@@ -241,6 +244,7 @@ class Sale extends CI_Controller {
 
     public function purge_older_than_days($days = 30)
 	{
+		require_admin();
 		$days = (int)$days;
 		if($days <= 0) $days = 30;
 		$cutoff = date('Y-m-d', strtotime("-{$days} days"));
@@ -313,6 +317,7 @@ class Sale extends CI_Controller {
 	}
 	public function update($sale_id)
 	{
+		require_admin();
 		$sale_id=(int)$sale_id;
 		$h=$this->sale_m->get_sale($sale_id)->row();
 		if(!$h){ $this->output->set_content_type('application/json')->set_output(json_encode(['success'=>false,'message'=>'Transaksi tidak ditemukan'])); return; }

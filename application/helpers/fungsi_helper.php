@@ -27,6 +27,37 @@ function check_admin() {
     }
 }
 
+function is_admin() {
+    $ci =& get_instance();
+    $ci->load->library('fungsi');
+    $u = $ci->fungsi->user_login();
+    return $u && (int)$u->level === 1;
+}
+
+function require_admin() {
+    if(!is_admin()) {
+        if(isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest') {
+            header('Content-Type: application/json');
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Hanya admin yang dapat melakukan aksi ini']);
+            exit;
+        }
+        redirect('dashboard');
+    }
+}
+
+function csrf_field() {
+    $ci =& get_instance();
+    if($ci->config->item('csrf_protection') !== TRUE) { return ''; }
+    return '<input type="hidden" name="'.$ci->security->get_csrf_token_name().'" value="'.$ci->security->get_csrf_hash().'">';
+}
+
+function csrf_meta() {
+    $ci =& get_instance();
+    if($ci->config->item('csrf_protection') !== TRUE) { return ''; }
+    return '<meta name="csrf-token" content="'.$ci->security->get_csrf_hash().'">';
+}
+
 function indo_currency($nominal) {
     $result = "RP " . number_format($nominal, 2, '.', '.') ;
     return $result;

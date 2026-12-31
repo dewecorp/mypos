@@ -10,6 +10,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <title><?=htmlspecialchars($lg_name, ENT_QUOTES)?> | Login</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <?=csrf_meta()?>
     <link rel="icon" href="<?=base_url()?>assets/dist/img/sales_icon.svg">
     <link rel="stylesheet" href="<?=base_url()?>assets/plugins/fontawesome-free/css/all.min.css">
     <link rel="stylesheet" href="<?=base_url()?>assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css">
@@ -193,6 +194,7 @@
           <p class="sub">Masuk untuk mulai mengelola toko.</p>
 
           <form action="<?=site_url()?>auth/process" method="post">
+            <?=csrf_field()?>
             <div class="form-group">
               <label class="form-label">Nama Pengguna</label>
               <div class="input-group">

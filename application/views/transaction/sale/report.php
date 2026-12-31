@@ -57,10 +57,11 @@
         </div>
       </form>
       <hr>
+      <?php $__canDel = (int)$this->fungsi->user_login()->level === 1; ?>
       <table class="table table-bordered table-striped" id="report_table">
         <thead>
           <tr>
-            <th><input type="checkbox" id="check_all"></th>
+            <?php if($__canDel) { ?><th><input type="checkbox" id="check_all"></th><?php } ?>
             <th>Tanggal</th>
             <th>Invoice</th>
             <th>Kasir</th>
@@ -71,21 +72,23 @@
         <tbody>
           <?php foreach($rows as $r) { ?>
           <tr>
-            <td><input type="checkbox" class="row_check" value="<?=$r->sale_id?>"></td>
+            <?php if($__canDel) { ?><td><input type="checkbox" class="row_check" value="<?=$r->sale_id?>"></td><?php } ?>
             <td><?=!empty($r->date) ? date('d/m/Y', strtotime($r->date)) : '-'?></td>
             <td><?=$r->invoice?></td>
             <td><?=$r->user_name?></td>
             <td>Rp <?=number_format((int)$r->final_price, 0, ",", ".")?></td>
             <td>
               <button type="button" class="btn btn-sm btn-info btn-detail" data-id="<?=site_url('sale/invoice/'.$r->sale_id)?>" title="Detail"><i class="fa fa-eye"></i></button>
+              <?php if($__canDel) { ?>
               <a href="<?=site_url('sale/delete/'.$r->sale_id)?>" class="btn btn-sm btn-danger swal-delete-link" data-title="Hapus transaksi <?=$r->invoice?>?" title="Hapus"><i class="fa fa-trash"></i></a>
+              <?php } ?>
             </td>
           </tr>
           <?php } ?>
         </tbody>
       </table>
       <div class="mt-2">
-        <button type="button" class="btn btn-danger" id="delete_selected">Hapus Terpilih</button>
+        <?php if($__canDel) { ?><button type="button" class="btn btn-danger" id="delete_selected">Hapus Terpilih</button><?php } ?>
       </div>
     </div>
   </div>

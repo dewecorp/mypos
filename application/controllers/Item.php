@@ -47,6 +47,7 @@ class item extends CI_Controller {
 	}
 
 	public function add() {
+		require_admin();
 		$item =  new stdClass();
 		$item->item_id = null;
         $item->barcode = null;
@@ -63,6 +64,7 @@ class item extends CI_Controller {
 
 	public function edit($id)
 	{
+		require_admin();
 		$query = $this->item_m->get($id);
 		if($query->num_rows() > 0 ) {
 			$item = $query->row();
@@ -80,6 +82,7 @@ class item extends CI_Controller {
 
 	public function process()
 	{
+		require_admin();
 		$post = $this->input->post(null, TRUE);
 		if(isset($_POST['add'])) {
 			// Auto generate barcode if not provided
@@ -169,6 +172,7 @@ class item extends CI_Controller {
 
 	public function del($id)
 	{
+		require_admin();
 		$this->item_m->del($id);
 		$this->fungsi->log_activity('delete', 'item', $id, 'Hapus barang');
 		if($this->db->affected_rows() > 0) {
@@ -194,6 +198,7 @@ class item extends CI_Controller {
 	}
 
 	public function import() {
+		require_admin();
 		if(isset($_FILES['file']['name'])) {
 			$path = $_FILES['file']['tmp_name'];
 			try {

@@ -23,6 +23,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <?=csrf_meta()?>
   <title><?=$__title?></title>
   <link rel="icon" href="<?=base_url()?>assets/dist/img/sales_icon.svg">
   <link rel="stylesheet" href="<?=base_url()?>assets/plugins/fontawesome-free/css/all.min.css">
@@ -322,6 +323,34 @@
 </div>
 
   <script>
+    window.CSRF_NAME = '<?=$this->security->get_csrf_token_name()?>';
+    window.CSRF_HASH = '<?=$this->security->get_csrf_hash()?>';
+    function csrfData(obj) {
+      obj = obj || {};
+      if(window.CSRF_NAME) { obj[window.CSRF_NAME] = window.CSRF_HASH; }
+      return obj;
+    }
+    if(window.jQuery) {
+      jQuery.ajaxPrefilter(function(options, originalOptions, jqXHR) {
+        if((options.type || '').toUpperCase() !== 'POST') { return; }
+        if(!window.CSRF_NAME) { return; }
+        if(typeof FormData !== 'undefined' && options.data instanceof FormData) {
+          if(!options.data.has(window.CSRF_NAME)) { options.data.append(window.CSRF_NAME, window.CSRF_HASH); }
+          return;
+        }
+        var ct = (options.contentType || '').toLowerCase();
+        if(ct.indexOf('application/x-www-form-urlencoded') === 0 || !ct) {
+          if(typeof options.data === 'string') {
+            options.data += '&' + encodeURIComponent(window.CSRF_NAME) + '=' + encodeURIComponent(window.CSRF_HASH);
+          } else {
+            options.data = options.data || {};
+            if(typeof options.data === 'object') {
+              options.data[window.CSRF_NAME] = window.CSRF_HASH;
+            }
+          }
+        }
+      });
+    }
     $(function(){
       $('#sidebar_toggle').on('click', function(){
         $('body').toggleClass('sidebar-collapsed');
