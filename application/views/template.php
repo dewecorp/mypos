@@ -78,13 +78,23 @@
     .sidebar-toggle:hover { background: rgba(255,255,255,.15); }
 
     /* ===== Layout ===== */
-    .layout { display: flex; min-height: 100vh; }
+    .layout { display: flex; min-height: 100vh; padding-left: 250px; transition: padding-left .25s ease; }
+    .sidebar-collapsed .layout { padding-left: 0; }
+    .pos-wrap .layout { padding-left: 0; }
     .main-sidebar {
       width: 250px; flex: 0 0 250px;
       background: linear-gradient(180deg, var(--brand-deep), var(--brand-dark));
       color: #d1fae5;
-      transition: margin-left .25s ease; padding: 16px 0; position: sticky; top: 0; height: 100vh; overflow-y: auto;
+      transition: margin-left .25s ease; padding: 16px 0;
+      position: fixed; top: 62px; left: 0; bottom: 0; z-index: 900;
+      overflow-y: auto; overscroll-behavior: contain;
+      scroll-behavior: smooth; scrollbar-width: thin;
+      scrollbar-color: rgba(255,255,255,.28) transparent;
     }
+    .main-sidebar::-webkit-scrollbar { width: 8px; }
+    .main-sidebar::-webkit-scrollbar-track { background: transparent; }
+    .main-sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.28); border-radius: 999px; }
+    .main-sidebar::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,.45); }
     .sidebar-collapsed .main-sidebar { margin-left: -250px; }
     .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .content-wrap { padding: 24px; flex: 1; }
@@ -198,7 +208,8 @@
     .pos-wrap .content-wrap { padding: 18px 22px; }
 
     @media (max-width: 992px) {
-      .main-sidebar { margin-left: -250px; position: fixed; z-index: 1050; }
+      .layout { padding-left: 0; }
+      .main-sidebar { margin-left: -250px; position: fixed; top: 0; bottom: 0; height: auto; z-index: 1050; -webkit-overflow-scrolling: touch; }
       .sidebar-collapsed .main-sidebar { margin-left: 0; }
       .sidebar-collapsed::before { content: ''; position: fixed; inset: 0; background: rgba(6,24,20,.45); z-index: 1040; }
       .pos-side { position: static; }

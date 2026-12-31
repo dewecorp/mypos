@@ -813,7 +813,9 @@
     clearTimeout(priceTimer);
     priceTimer = setTimeout(function(){ loadPriceSearch(q); }, 200);
   });
-  $('#price_search').on('keydown', function(e){
+  $(document).on('keydown', function(e){
+    if(!$('#price_modal').hasClass('show')) { return; }
+    if($(e.target).is('button, a, input[type=submit]')) { return; }
     if(e.key === 'Enter') {
       e.preventDefault();
       if(!$('#price_detail').is(':visible')) {
@@ -825,15 +827,20 @@
       e.preventDefault();
       var cur = priceSelected ? priceResults.indexOf(priceSelected) : -1;
       selectPriceItem(priceResults[Math.min(cur + 1, priceResults.length - 1)]);
+      $('#price_search').focus();
     } else if(e.key === 'ArrowUp' && priceResults.length) {
       e.preventDefault();
       var cur2 = priceSelected ? priceResults.indexOf(priceSelected) : 0;
       selectPriceItem(priceResults[Math.max(cur2 - 1, 0)]);
+      $('#price_search').focus();
     }
+  });
+  $('#price_modal').on('shown.bs.modal', function(){
+    $('#price_search').focus().select();
   });
   $(document).on('click', '#price_results .price-result', function(){
     var i = parseInt($(this).data('index'));
-    if(priceResults[i]) { selectPriceItem(priceResults[i]); }
+    if(priceResults[i]) { selectPriceItem(priceResults[i]); $('#price_search').focus(); }
   });
   $(document).on('click', '#pd_add', addPriceSelectedToCart);
   function doCheckPrice() {
