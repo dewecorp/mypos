@@ -140,6 +140,58 @@ class Sale_m extends CI_Model {
         $this->db->limit($limit);
         return $this->db->get();
     }
+    public function get_sales_filtered($start = null, $end = null, $user_id = null, $q = '')
+    {
+        $this->db->select('t_sale.*, user.name as user_name,
+            (SELECT COALESCE(SUM(d.qty),0) FROM t_sale_detail d WHERE d.sale_id = t_sale.sale_id) AS qty_total,
+            (SELECT COUNT(*) FROM t_sale_detail d2 WHERE d2.sale_id = t_sale.sale_id) AS line_total', FALSE);
+        $this->db->from('t_sale');
+        $this->db->join('user', 'user.user_id = t_sale.user_id', 'left');
+        if($start) { $this->db->where('t_sale.date >=', $start); }
+        if($end) { $this->db->where('t_sale.date <=', $end); }
+        if($user_id) { $this->db->where('t_sale.user_id', (int)$user_id); }
+        if($q !== '') {
+            $this->db->group_start();
+            $this->db->like('t_sale.invoice', $q);
+            $this->db->or_like('t_sale.note', $q);
+            $this->db->group_end();
+        }
+        $this->db->order_by('t_sale.date', 'desc');
+        $this->db->order_by('t_sale.sale_id', 'desc');
+        return $this->db->get();
+    }
+
+    public function best_sellers($start, $end, $limit = 50)
+    {
+        $this->db->select('p_item.item_id, p_item.barcode, p_item.name, p_item.price, p_item.stock,
+            COALESCE(SUM(d.qty),0) AS qty_sold, COALESCE(SUM(d.total),0) AS revenue', FALSE);
+        $this->db->from('t_sale_detail d');
+        $this->db->join('t_sale s', 's.sale_id = d.sale_id');
+        $this->db->join('p_item', 'p_item.item_id = d.item_id');
+        $this->db->where('s.date >=', $start);
+        $this->db->where('s.date <=', $end);
+        $this->db->group_by(['p_item.item_id', 'p_item.barcode', 'p_item.name', 'p_item.price', 'p_item.stock']);
+        $this->db->order_by('qty_sold', 'desc');
+        $this->db->order_by('revenue', 'desc');
+        $this->db->limit((int)$limit);
+        return $this->db->get();
+    }
+
+    public function count_sales_filtered($start = null, $end = null, $user_id = null, $q = '')
+    {
+        $this->db->from('t_sale');
+        if($start) { $this->db->where('t_sale.date >=', $start); }
+        if($end) { $this->db->where('t_sale.date <=', $end); }
+        if($user_id) { $this->db->where('t_sale.user_id', (int)$user_id); }
+        if($q !== '') {
+            $this->db->group_start();
+            $this->db->like('t_sale.invoice', $q);
+            $this->db->or_like('t_sale.note', $q);
+            $this->db->group_end();
+        }
+        return (int)$this->db->count_all_results();
+    }
+
     public function update_sale($id,$data){ $this->db->where('sale_id',$id)->update('t_sale',$data); }
     public function delete_sale_detail($sale_id){ $this->db->where('sale_id',$sale_id)->delete('t_sale_detail'); }
 

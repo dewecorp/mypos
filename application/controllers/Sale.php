@@ -127,6 +127,47 @@ class Sale extends CI_Controller {
 		$this->template->load('template', 'transaction/sale/report', ['rows' => $data, 'start' => $start, 'end' => $end]);
 	}
 
+	public function history()
+	{
+		$this->load->model('user_m');
+		$start = $this->input->get('start', TRUE) ?: date('Y-m-01');
+		$end = $this->input->get('end', TRUE) ?: date('Y-m-d');
+		$user_id = (int)$this->input->get('user_id', TRUE);
+		$q = trim((string)$this->input->get('q', TRUE));
+		$rows = $this->sale_m->get_sales_filtered($start, $end, $user_id ?: null, $q)->result();
+		$data = [
+			'rows' => $rows,
+			'start' => $start,
+			'end' => $end,
+			'user_id' => $user_id,
+			'q' => $q,
+			'users' => $this->user_m->get()->result(),
+		];
+		$this->template->load('template', 'transaction/sale/history', $data);
+	}
+
+	public function best_seller()
+	{
+		$start = $this->input->get('start', TRUE) ?: date('Y-m-01');
+		$end = $this->input->get('end', TRUE) ?: date('Y-m-d');
+		$rows = $this->sale_m->best_sellers($start, $end, 100)->result();
+		$qty_total = 0;
+		$revenue_total = 0;
+		foreach($rows as $r) {
+			$qty_total += (int)$r->qty_sold;
+			$revenue_total += (int)$r->revenue;
+		}
+		$data = [
+			'rows' => $rows,
+			'start' => $start,
+			'end' => $end,
+			'qty_total' => $qty_total,
+			'revenue_total' => $revenue_total,
+			'trx_total' => $this->sale_m->count_sales_filtered($start, $end),
+		];
+		$this->template->load('template', 'transaction/sale/best_seller', $data);
+	}
+
 	public function delete($sale_id)
 	{
 		$header = $this->sale_m->get_sale($sale_id)->row();
@@ -135,13 +176,14 @@ class Sale extends CI_Controller {
 		$this->db->where('sale_id', $sale_id)->delete('t_sale_detail');
 		$this->db->where('sale_id', $sale_id)->delete('t_sale');
 		$this->db->trans_complete();
+		$back = $this->input->get('from', TRUE) === 'history' ? 'sale/history' : 'sale/report';
 		if($this->db->trans_status()) {
 			$this->session->set_flashdata('success', 'Transaksi dihapus');
 			$this->fungsi->log_activity('delete', 'sale', $sale_id, 'Hapus transaksi '.$header->invoice);
 		} else {
 			$this->session->set_flashdata('error', 'Gagal menghapus transaksi');
 		}
-		redirect('sale/report');
+		redirect($back);
 	}
 
 	public function delete_bulk()

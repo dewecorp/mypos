@@ -11,6 +11,9 @@
     $__mapmet = ['report' => 'Laporan', 'add' => 'Tambah', 'edit' => 'Ubah', 'print' => 'Cetak'];
     $__nama = isset($__map[$__cls]) ? $__map[$__cls] : ucfirst(str_replace('_', ' ', $__cls));
     if ($__cls == 'sale' && $__met == 'report') { $__nama = 'Laporan Penjualan'; }
+    elseif ($__cls == 'sale' && $__met == 'history') { $__nama = 'Riwayat Transaksi'; }
+    elseif ($__cls == 'sale' && $__met == 'best_seller') { $__nama = 'Produk Terlaris'; }
+    elseif ($__cls == 'item' && $__met == 'stock') { $__nama = 'Stok Barang'; }
     elseif ($__met != 'index' && isset($__mapmet[$__met])) { $__nama .= ' &mdash; '.$__mapmet[$__met]; }
     $__title = $__nama.' | '.$shop_name;
   } else { $__title = $title; }
@@ -243,7 +246,8 @@
       ?>
       <?php if($__is_pos) { ?>
         <?php if($__lv == 1) { ?>
-          <a href="<?=site_url('auth/login')?>" class="btn btn-outline-light btn-sm" target="_blank"><i class="fas fa-user-cog"></i> Login Admin</a>
+          <a href="<?=site_url('dashboard')?>" class="btn btn-outline-light btn-sm"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+          <a href="<?=site_url('auth/logout')?>" class="btn btn-outline-light btn-sm" id="logout_link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         <?php } else { ?>
           <a href="<?=site_url('auth/logout')?>" class="btn btn-outline-light btn-sm" id="logout_link"><i class="fas fa-sign-out-alt"></i> Logout</a>
         <?php } ?>
@@ -278,10 +282,12 @@
     <aside class="main-sidebar" id="main_sidebar">
       <div class="menu-label">Menu Utama</div>
       <a href="<?=site_url('dashboard')?>" class="menu-item <?=$__cls == 'dashboard' ? 'active' : ''?>"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
-      <a href="<?=site_url('item')?>" class="menu-item <?=$__cls == 'item' ? 'active' : ''?>"><i class="fas fa-archive"></i> Data Barang</a>
-      <?php if($__lv != 1) { ?>
-      <a href="<?=site_url('sale')?>" class="menu-item <?=$__cls == 'sale' && $__met == 'index' ? 'active' : ''?>"><i class="fas fa-shopping-cart"></i> Penjualan</a>
-      <?php } ?>
+      <a href="<?=site_url('item')?>" class="menu-item <?=$__cls == 'item' && $__met != 'stock' ? 'active' : ''?>"><i class="fas fa-archive"></i> Data Barang</a>
+      <a href="<?=site_url('item/stock')?>" class="menu-item <?=$__cls == 'item' && $__met == 'stock' ? 'active' : ''?>"><i class="fas fa-boxes"></i> Stok Barang</a>
+      <div class="menu-label">Penjualan</div>
+      <a href="<?=site_url('sale')?>" class="menu-item <?=$__cls == 'sale' && $__met == 'index' ? 'active' : ''?>"><i class="fas fa-shopping-cart"></i> Kasir</a>
+      <a href="<?=site_url('sale/history')?>" class="menu-item <?=$__cls == 'sale' && $__met == 'history' ? 'active' : ''?>"><i class="fas fa-receipt"></i> Riwayat Transaksi</a>
+      <a href="<?=site_url('sale/best_seller')?>" class="menu-item <?=$__cls == 'sale' && $__met == 'best_seller' ? 'active' : ''?>"><i class="fas fa-trophy"></i> Produk Terlaris</a>
       <a href="<?=site_url('sale/report')?>" class="menu-item <?=$__cls == 'sale' && $__met == 'report' ? 'active' : ''?>"><i class="fas fa-chart-pie"></i> Laporan Penjualan</a>
       <?php if($__lv == 1) { ?>
       <div class="menu-label">Pengaturan</div>

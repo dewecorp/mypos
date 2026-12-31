@@ -63,6 +63,16 @@ class item_m extends CI_Model {
         $this->db->update('p_item', $params);
     }
 
+    public function set_stock($id, $stock)
+    {
+        $this->db->where('item_id', (int)$id);
+        $this->db->update('p_item', [
+            'stock' => max(0, (int)$stock),
+            'updated' => date('Y-m-d H:i:s'),
+        ]);
+        return $this->db->affected_rows();
+    }
+
     function check_barcode($code, $id = null) {
         $this->db->from('p_item');
         $this->db->where('barcode', $code);

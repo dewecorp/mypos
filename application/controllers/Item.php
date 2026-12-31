@@ -18,6 +18,34 @@ class item extends CI_Controller {
 		$this->template->load('template', 'product/item/item_data', $data);
 	}
 
+	public function stock()
+	{
+		$data['row'] = $this->item_m->get()->result();
+		$data['can_edit'] = ($this->fungsi->user_login() && (int)$this->fungsi->user_login()->level === 1);
+		$this->template->load('template', 'product/item/item_stock', $data);
+	}
+
+	public function update_stock()
+	{
+		$user = $this->fungsi->user_login();
+		if(!$user || (int)$user->level !== 1) {
+			$this->output->set_content_type('application/json')->set_output(json_encode(['success' => false, 'message' => 'Hanya admin yang dapat mengubah stok']));
+			return;
+		}
+		$id = (int)$this->input->post('id');
+		$stock = (int)$this->input->post('stock');
+		if($stock < 0) { $stock = 0; }
+		$item = $this->item_m->get($id)->row();
+		if(!$item) {
+			$this->output->set_content_type('application/json')->set_output(json_encode(['success' => false, 'message' => 'Barang tidak ditemukan']));
+			return;
+		}
+		$old = (int)$item->stock;
+		$affected = $this->item_m->set_stock($id, $stock);
+		$this->fungsi->log_activity('update', 'item', $id, 'Ubah stok '.$item->name.': '.$old.' -> '.$stock);
+		$this->output->set_content_type('application/json')->set_output(json_encode(['success' => $affected > 0, 'stock' => $stock]));
+	}
+
 	public function add() {
 		$item =  new stdClass();
 		$item->item_id = null;
